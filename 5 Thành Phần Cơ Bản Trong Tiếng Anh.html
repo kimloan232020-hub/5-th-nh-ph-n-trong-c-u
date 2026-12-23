@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5 Thành Phần Cơ Bản Trong Tiếng Anh</title>
+<style>
+:root{--bg:#fff8f3;--card:#fff;--ink:#3b3252;--mute:#756c8c;--line:#eee3ee;--pink:#e8648f;
+--n:#cfe6ff;--v:#ffd3d3;--adj:#d5f2cf;--adv:#ead9ff;--o:#ffe8b8;--s:#cdeff0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Nunito","Segoe UI",system-ui,sans-serif}
+header{text-align:center;padding:22px 14px 8px}
+h1{margin:0;font-size:clamp(1.4rem,4.5vw,2.1rem)}
+header p{margin:4px 0;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:rgba(255,248,243,.97);border-bottom:2px solid var(--line);padding:8px}
+.ctl,.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+.tabs{margin-top:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}
+button,select{font:inherit;color:var(--ink);border:2px solid var(--line);background:#fff;border-radius:99px;padding:5px 13px;cursor:pointer}
+button:hover{border-color:var(--pink)}
+.tabs button{white-space:nowrap}
+button.on{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:700}
+main{max-width:900px;margin:auto;padding:14px 12px 60px}
+section{display:none}section.on{display:block}
+h2{font-size:1.3rem;margin:14px 0 8px}h3{margin:0 0 6px;font-size:1.1rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:15px;margin:12px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(245px,1fr))}
+.grid .card{margin:0}
+.n{background:var(--n)}.v{background:var(--v)}.adj{background:var(--adj)}.adv{background:var(--adv)}.o{background:var(--o)}.s{background:var(--s)}
+.say{padding:1px 9px;font-size:.95rem;white-space:nowrap}
+.ex{margin:5px 0}
+.vi{color:var(--mute);font-style:italic}
+.peek{display:none;font-size:.75rem;padding:0 8px}
+body.novi .vi:not(.show){display:none}
+body.novi .vi:not(.show)+.peek{display:inline-block}
+.vi.show+.peek{display:none}
+details{background:#fffbea;border:2px dashed #ecc85a;border-radius:14px;padding:8px 13px;margin:10px 0}
+summary{cursor:pointer;font-weight:700}
+.tblw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#fdeaf1}
+.blocks{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.blk{border-radius:12px;padding:6px 16px;text-align:center;font-weight:800;font-size:1.15rem}
+.blk small{display:block;font-weight:600;font-size:.75rem;color:var(--mute)}
+.chip{font-size:1.05rem;font-weight:700;margin:3px}
+.chip.pick{outline:3px solid var(--pink)}
+.opt{margin:4px 4px 0 0}
+.right{background:#bdecb0!important;border-color:#4a9b39!important;color:var(--ink)!important}
+.wrong{background:#ffc4c4!important;border-color:#c84545!important;color:var(--ink)!important}
+.fb{margin-top:7px;font-weight:700;min-height:1.2em}
+.zone{min-height:54px;border:2px dashed #c9b8d8;border-radius:14px;padding:6px;margin:8px 0}
+.score{font-weight:800;color:var(--pink)}
+.big{font-size:1.8rem;font-weight:800;text-align:center;margin:8px}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h1>🌸 5 Thành Phần Cơ Bản Trong Tiếng Anh</h1>
+<p>Trình độ A0–A1 · Hiểu chức năng, vị trí và cách nhận biết các loại từ</p>
+</header>
+<div class="bar">
+<div class="ctl">
+<button id="viBtn" class="on">🇻🇳 Bản dịch: Bật</button>
+<select id="voice" aria-label="Giọng đọc"></select>
+<select id="rate" aria-label="Tốc độ"><option value="0.6">🐢 Chậm</option><option value="0.85" selected>🙂 Vừa</option><option value="1">🐇 Bình thường</option></select>
+</div>
+<nav class="tabs" id="tabs"></nav>
+</div>
+<main id="main"></main>
+<script>
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const say=(t,l)=>`<button class="say" data-say="${esc(t)}">🔊${l?' '+l:''}</button>`;
+const vi=t=>`<span class="vi">${t}</span><button class="peek">👁 dịch</button>`;
+const ex=(en,v)=>`<div class="ex">${say(en)} <b>${en}</b> – ${vi(v)}</div>`;
+const note=(t,b)=>`<details><summary>💡 ${t}</summary>${b}</details>`;
+const table=(h,rows)=>`<div class="tblw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const w=x=>x==='—'?x:`${x} ${say(x)}`;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const pages=[];
+const page=(name,html)=>pages.push({name,html});
+
+page('1. Nhận biết',`<h2>Phân biệt 5 thành phần</h2><div class="grid">${[
+['n','🏷️ Noun (N) – Danh từ','Gọi tên người, vật, sự việc','Ai? Cái gì?','teacher','giáo viên'],
+['v','🏃 Verb (V) – Động từ','Diễn tả hành động, trạng thái','Làm gì? / Thế nào?','study','học'],
+['adj','🎀 Adjective (Adj) – Tính từ','Mô tả đặc điểm của người/vật','Như thế nào?','happy','vui vẻ'],
+['adv','⚡ Adverb (Adv) – Trạng từ','Bổ sung thông tin cho động từ, tính từ, trạng từ hoặc cả câu','Như thế nào? Khi nào?','quickly','một cách nhanh chóng'],
+['o','🎯 Object (O) – Túc từ','Đối tượng nhận tác động của hành động','Ai? Cái gì?','I love music.','Tôi yêu âm nhạc.']
+].map(([c,t,f,q,e,m])=>`<div class="card ${c}"><h3>${t}</h3>${f}<br><b>Hỏi:</b> ${q}<div class="ex">${say(e)} <b>${e}</b> – ${vi(m)}</div></div>`).join('')}</div>
+${note('Vì sao Object khác 4 cái còn lại?','Noun, Verb, Adjective, Adverb là <b>loại từ</b> (từ đó là gì). Object là <b>chức năng</b> (từ đó làm việc gì trong câu).<br>Trong <i>I love music</i>, "music" <b>là</b> danh từ và <b>làm</b> túc từ. Giống như một người <b>là</b> phụ nữ nhưng ở lớp <b>làm</b> giáo viên.')}
+${note('Danh từ và túc từ đều hỏi "Ai? Cái gì?", phân biệt sao?','Nhìn vị trí so với động từ.<br><b>Trước</b> động từ thường là chủ ngữ (S): <i><u>Mary</u> likes cats.</i><br><b>Sau</b> động từ, nhận tác động, là túc từ (O): <i>Mary likes <u>cats</u>.</i>')}
+<h2>Vị trí thường gặp</h2>${table(['Loại từ','Vị trí','Ví dụ'],[
+['Noun','Làm chủ ngữ, túc từ; sau a/an/the',w('a book')+'<br>'+w('my mother')],
+['Verb','Thường sau chủ ngữ',w('I study.')],
+['Adjective','Trước danh từ; sau am/is/are, look, feel…',w('a beautiful girl')+'<br>'+w('She is happy.')],
+['Adverb','Sau động từ, hoặc trước tính từ/trạng từ',w('runs quickly')+'<br>'+w('very beautiful')],
+['Object','Thường sau ngoại động từ',w('I love music.')]])}
+${note('"Ngoại động từ" là gì?','Là động từ <b>cần</b> một đối tượng phía sau: <i>like, love, eat, drink, read</i>. Nói "I like…" thì người nghe sẽ hỏi "like cái gì?".<br><b>Nội động từ</b> đứng một mình được: <i>sleep, run, cry</i>. Nhiều động từ dùng được cả hai cách: <i>I sing. / I sing songs.</i>')}
+${note('Đừng chen trạng từ vào giữa động từ và túc từ','✅ I like music <b>very much</b>.<br>❌ I like <b>very much</b> music.<br>Trạng từ chỉ tần suất (always, often, never) lại đứng <b>trước</b> động từ thường: <i>I <b>always</b> drink water.</i>')}`);
+
+const blk=(c,t,l)=>`<div class="blk ${c}">${t}<small>${l}</small></div>`;
+const formula=(name,parts,en,v,n)=>`<div class="card"><h3>${name}</h3><div class="blocks">${parts.map(p=>blk(...p)).join('')}</div>${ex(en,v)}${n}</div>`;
+page('2. Công thức',`<h2>4 công thức câu cơ bản</h2><p>Mỗi màu là một mảnh ghép. Bấm 🔊 và đọc theo 3 lần.</p>
+${formula('Công thức 1: S + V',[['s','I','S'],['v','sleep','V']],'I sleep.','Tôi ngủ.',note('He / She / It thì sao?','Động từ thêm <b>-s / -es</b>: I sleep → He sleep<b>s</b>. I go → She go<b>es</b>.'))}
+${formula('Công thức 2: S + V + O',[['s','I','S'],['v','like','V'],['o','music','O']],'I like music.','Tôi thích âm nhạc.',note('Thử thay mảnh ghép','Giữ nguyên S + V, đổi O: I like <b>coffee</b> / <b>cats</b> / <b>English</b>.'))}
+${formula('Công thức 3: S + be + Adj',[['s','She','S'],['v','is','V (be)'],['adj','happy','Adj']],'She is happy.','Cô ấy vui.',note('Vì sao không nói "She happy"?','Tiếng Việt nói "Cô ấy vui", nhưng câu tiếng Anh <b>bắt buộc có động từ</b>. Dùng <b>am</b> (I), <b>is</b> (he, she, it), <b>are</b> (you, we, they).<br>Sau be, look, feel dùng <b>tính từ</b>, không dùng trạng từ: <i>She looks happy</i> (không nói "looks happily").'))}
+${formula('Công thức 4: S + V + Adv',[['s','He','S'],['v','runs','V'],['adv','quickly','Adv']],'He runs quickly.','Anh ấy chạy nhanh.',note('"quick" hay "quickly"?','Từ này nói về <b>cách chạy</b> (bổ nghĩa cho runs) nên dùng trạng từ <b>quickly</b>.'))}`);
+
+const suf=(c,t,rows)=>`<div class="card ${c}"><h3>${t}</h3>${table(['Đuôi','Ví dụ','Nghĩa'],rows.map(([s,e,m])=>[`<b>${s}</b>`,w(e),vi(m)]))}</div>`;
+page('3. Hậu tố',`<h2>Nhìn đuôi đoán loại từ</h2><p>⭐ Học trước: N: -tion, -ment, -ness, -ity · Adj: -ful, -less, -ous, -able · Adv: -ly</p><div class="grid">
+${suf('n','Danh từ (Noun)',[['-tion','education','giáo dục'],['-sion','decision','quyết định'],['-ment','development','sự phát triển'],['-ness','happiness','niềm hạnh phúc'],['-ity','activity','hoạt động'],['-er','teacher','giáo viên'],['-or','actor','diễn viên'],['-ist','artist','nghệ sĩ'],['-ance','importance','tầm quan trọng'],['-ence','difference','sự khác biệt']])}
+${suf('adj','Tính từ (Adjective)',[['-ful','beautiful','đẹp'],['-less','careless','bất cẩn'],['-ous','dangerous','nguy hiểm'],['-able','comfortable','thoải mái'],['-ible','possible','có thể'],['-al','natural','tự nhiên'],['-ive','active','năng động'],['-ic','basic','cơ bản'],['-y','rainy','có mưa'],['-ed','interested','cảm thấy hứng thú'],['-ing','interesting','thú vị']])}
+${suf('adv','Trạng từ (Adverb)',[['-ly','slowly','một cách chậm rãi'],['-ily','happily','một cách vui vẻ'],['-ally','naturally','một cách tự nhiên'],['-ward','backward','về phía sau'],['-wise','clockwise','theo chiều kim đồng hồ']])}</div>
+${note('⚠️ Đuôi chỉ là dấu hiệu, không tuyệt đối','<b>friendly, lovely</b> có -ly nhưng là tính từ.<br><b>fast, hard, well</b> có thể là trạng từ dù không có -ly.<br>-er còn dùng để so sánh hơn (<i>taller</i>: cao hơn).<br><b>family</b> có -y, <b>animal</b> có -al nhưng là danh từ.')}
+${note('-ed và -ing khác nhau thế nào?','<b>-ed</b>: cảm xúc của người. <i>I am interested.</i> (Tôi thấy hứng thú.)<br><b>-ing</b>: tính chất gây ra cảm xúc đó. <i>The book is interesting.</i> (Quyển sách thú vị.)<br>Nói "I am boring" nghĩa là "Tôi là người nhàm chán" 😅. Muốn nói "tôi chán" thì dùng <i>I am bored</i>.')}
+${note('Vì sao happy thành happiness, happily?','Từ tận cùng phụ âm + <b>y</b>: đổi <b>y → i</b> rồi thêm đuôi. happy → happ<b>i</b>ness, happ<b>i</b>ly; easy → eas<b>i</b>ly.')}`);
+
+const fam=[['beauty','beautify','beautiful','beautifully'],['happiness','—','happy','happily'],['care','care','careful','carefully'],['success','succeed','successful','successfully'],['education','educate','educational','educationally'],['creation','create','creative','creatively'],['difference','differ','different','differently'],['comfort','comfort','comfortable','comfortably']];
+const famVi=['vẻ đẹp / làm đẹp','hạnh phúc, vui vẻ','quan tâm, cẩn thận','thành công','giáo dục','sáng tạo','khác biệt','thoải mái / an ủi'];
+page('4. Word Family',`<h2>Một gốc từ, nhiều loại từ</h2>${table(['N','V','Adj','Adv','Ý chính'],fam.map((r,i)=>[...r.map(w),vi(famVi[i])]))}
+<div class="grid" style="margin-top:12px">
+<div class="card"><h3>😊 HAPPY</h3>${ex('Her happiness is important.','Niềm hạnh phúc của cô ấy quan trọng.')}${ex('The children are happy.','Bọn trẻ vui vẻ.')}${ex('They play happily.','Chúng chơi một cách vui vẻ.')}</div>
+<div class="card"><h3>💗 CARE</h3>${ex('I care about you.','Tôi quan tâm đến bạn.')}${ex('Be careful!','Cẩn thận nhé!')}${ex('Listen carefully.','Hãy nghe cẩn thận.')}</div>
+<div class="card"><h3>🏆 SUCCESS</h3>${ex('Success makes me happy.','Thành công làm tôi vui.')}${ex('You can succeed.','Bạn có thể thành công.')}${ex('She is a successful woman.','Cô ấy là người phụ nữ thành công.')}${ex('He finished the test successfully.','Anh ấy đã hoàn thành tốt bài kiểm tra.')}</div></div>
+${note('success, succeed, successful nhầm hoài?','<b>succe<u>ss</u></b> (N) sự thành công · <b>succ<u>eed</u></b> (V) thành công · <b>success<u>ful</u></b> (Adj) đuôi -ful · <b>success<u>fully</u></b> (Adv) thêm -ly.')}`);
+
+page('5. So sánh',`<h2>Tính từ hay trạng từ?</h2>${table(['Tính từ (tả người/vật)','Trạng từ (tả cách làm)'],[['slow','slowly'],['quick','quickly'],['careful','carefully'],['beautiful','beautifully'],['happy','happily'],['easy','easily'],['good','well'],['fast','fast']].map(r=>r.map(w)))}
+<div class="card">${ex('She is beautiful.','Cô ấy xinh đẹp.')}${ex('She sings beautifully.','Cô ấy hát hay.')}${ex('He is a careful driver.','Anh ấy là người lái xe cẩn thận.')}${ex('He drives carefully.','Anh ấy lái xe cẩn thận.')}</div>
+${note('good và well','<b>good</b> tả người/vật: <i>a good student</i>.<br><b>well</b> tả cách làm: <i>She speaks English well.</i><br>Ngoại lệ: <b>well</b> còn là tính từ nghĩa "khỏe": <i>I am well.</i>')}
+${note('hard và hardly không cùng nghĩa','<i>He works <b>hard</b>.</i> = Anh ấy làm việc chăm chỉ.<br><i>He <b>hardly</b> works.</i> = Anh ấy hầu như không làm việc.')}
+<h2>Phân tích câu tổng hợp</h2><div class="card"><p>${say('The beautiful girl sings English songs very beautifully.','Nghe cả câu')}</p>${vi('Cô gái xinh đẹp hát những bài hát tiếng Anh rất hay.')}<p>Bấm vào từng từ:</p><div id="ana"></div><div class="fb" id="anaOut"></div></div>`);
+
+const qs=[
+['She is a ______ girl.',['beauty','beautiful','beautifully'],1,'Trước danh từ "girl" cần tính từ.','Cô ấy là một cô gái xinh đẹp.'],
+['He runs ______.',['quick','quickly','quickness'],1,'Tả cách chạy nên dùng trạng từ.','Anh ấy chạy nhanh.'],
+['I love ______.',['music','musical','musically'],0,'Sau động từ "love" cần túc từ là danh từ.','Tôi yêu âm nhạc.'],
+['She is very ______.',['happiness','happily','happy'],2,'Sau "is very" cần tính từ.','Cô ấy rất vui.'],
+['My mother is a ______.',['teach','teacher','teaching'],1,'Sau "a", chỉ người: danh từ đuôi -er.','Mẹ tôi là giáo viên.'],
+['She sings ______.',['beautiful','beautifully','beauty'],1,'Bổ nghĩa cho "sings" là trạng từ.','Cô ấy hát hay.'],
+['Từ nào là danh từ?',['careful','carefully','carefulness'],2,'Đuôi -ness là dấu hiệu danh từ.','carefulness = sự cẩn thận'],
+["Trong câu 'I drink water', water là gì?",['Verb','Object','Adverb'],1,'"water" nhận tác động của "drink": túc từ (về loại từ, nó là danh từ).','Tôi uống nước.']];
+page('6. Bài tập',`<h2>8 câu luyện tập</h2><p class="score" id="qScore">0/8 câu đúng</p>${qs.map((q,i)=>`<div class="card q" data-i="${i}"><b>Câu ${i+1}.</b> ${q[0]}<br>${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<div class="fb"></div></div>`).join('')}<div class="center"><button id="qReset">🔄 Làm lại</button></div>`);
+
+page('7. Game 🎮',`<h2>Chơi để nhớ cấu trúc</h2><div class="ctl">${['🧩 Xếp câu','🧺 Rổ từ loại','🕵️ Thám tử câu','⏱️ 60 giây'].map((n,i)=>`<button class="gbtn" data-g="${i}">${n}</button>`).join('')}</div><div id="game"></div>`);
+
+page('8. Ghi nhớ',`<h2>5 điều quan trọng nhất</h2>${[['n','Noun = gọi tên.'],['v','Verb = hành động / trạng thái.'],['adj','Adjective = mô tả danh từ.'],['adv','Adverb = bổ sung thông tin cho hành động, tính từ…'],['o','Object = đối tượng nhận tác động của hành động.']].map(([c,t],i)=>`<div class="card ${c}"><b>${i+1}. ${t}</b></div>`).join('')}
+<div class="card"><h3>🖐️ Mẹo 5 ngón tay</h3>Ngón cái: <b>N</b> (tên gì?) · trỏ: <b>V</b> (làm gì?) · giữa: <b>Adj</b> (thế nào?) · áp út: <b>Adv</b> (làm ra sao?) · út: <b>O</b> (tác động lên ai, cái gì?)</div>
+<div class="card"><h3>🗣️ Tự đặt câu</h3>Nói 4 câu về bản thân, mỗi câu theo một công thức: S+V · S+V+O · S+be+Adj · S+V+Adv.</div>`);
+
+$('#main').innerHTML=pages.map(p=>`<section>${p.html}</section>`).join('');
+$('#tabs').innerHTML=pages.map((p,i)=>`<button data-tab="${i}">${p.name}</button>`).join('');
+function tab(i){stopTimer();$$('section').forEach((s,k)=>s.classList.toggle('on',k==i));$$('[data-tab]').forEach((b,k)=>b.classList.toggle('on',k==i));if(pages[i].name.startsWith('7'))game(0);scrollTo(0,0)}
+
+/* voice */
+let voices=[];
+function loadVoices(){if(!window.speechSynthesis)return;voices=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));
+const s=$('#voice'),old=s.value;s.innerHTML=voices.length?voices.map((v,i)=>`<option value="${i}">${esc(v.name)} (${v.lang})</option>`).join(''):'<option value="">Giọng mặc định</option>';if(old&&voices[old])s.value=old}
+function speak(t){if(!window.speechSynthesis){alert('Trình duyệt này không hỗ trợ giọng đọc. Hãy mở bằng Chrome, Edge hoặc Safari.');return}
+speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=voices[$('#voice').value];if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.rate=+$('#rate').value;speechSynthesis.speak(u)}
+loadVoices();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;
+
+/* analysis */
+const ana=[['The','','Mạo từ (Article): đứng trước danh từ. Không thuộc 5 thành phần trong bài.'],['beautiful','adj','Adj – mô tả "girl"'],['girl','n','Noun – chủ ngữ'],['sings','v','Verb – hành động'],['English','adj','Adj – mô tả "songs"'],['songs','n','Noun – túc từ (O)'],['very','adv','Adv – bổ nghĩa cho "beautifully"'],['beautifully','adv','Adv – mô tả cách hát']];
+$('#ana').innerHTML=ana.map((a,i)=>`<button class="chip ${a[1]}" data-ana="${i}">${a[0]}</button>`).join('');
+
+/* quiz */
+let qRight=0;
+function answer(btn){const c=btn.closest('.q');if(c.dataset.done)return;c.dataset.done=1;const q=qs[c.dataset.i],ok=+btn.dataset.j===q[2];
+btn.classList.add(ok?'right':'wrong');$$('.opt',c)[q[2]].classList.add('right');if(ok)qRight++;
+const full=q[0].includes('______')?q[0].replace('______',q[1][q[2]]):'';
+$('.fb',c).innerHTML=`${ok?'✅ Đúng!':'❌ Chưa đúng.'} ${q[3]}<br>${full?say(full)+' '+full+' – ':''}${vi(q[4])}`;$('#qScore').textContent=`${qRight}/8 câu đúng`}
+
+/* games */
+let timer;function stopTimer(){clearInterval(timer)}
+const G=()=>$('#game');
+function game(k){stopTimer();$$('.gbtn').forEach((b,i)=>b.classList.toggle('on',i==k));[build,sortG,detect,rush][k]()}
+
+const sents=[
+['S + V','Em bé khóc.',[['The baby','s'],['cries','v']]],
+['S + V + O','Tôi thích âm nhạc.',[['I','s'],['like','v'],['music','o']]],
+['S + be + Adj','Cô ấy vui.',[['She','s'],['is','v'],['happy','adj']]],
+['S + V + Adv','Anh ấy chạy nhanh.',[['He','s'],['runs','v'],['quickly','adv']]],
+['S + V + O','Mẹ tôi nấu bữa tối.',[['My mother','s'],['cooks','v'],['dinner','o']]],
+['S + be + Adj','Họ cẩn thận.',[['They','s'],['are','v'],['careful','adj']]],
+['S + V + Adv','Chúng tôi học chăm chỉ.',[['We','s'],['study','v'],['hard','adv']]],
+['S + V + O + Adv','Cô ấy nói tiếng Anh giỏi.',[['She','s'],['speaks','v'],['English','o'],['well','adv']]]];
+let bi=0,bs=0;
+function build(){if(bi>=sents.length){G().innerHTML=`<div class="card center"><div class="big">🎉 ${bs}/${sents.length}</div>câu đúng ngay lần đầu<br><button id="bAgain">Chơi lại</button></div>`;$('#bAgain').onclick=()=>{bi=bs=0;build()};return}
+const [f,m,p]=sents[bi];let tries=0,solved=false,mix=shuffle(p);if(mix.every((x,i)=>x===p[i]))mix.reverse();
+G().innerHTML=`<div class="card"><p class="score">Câu ${bi+1}/${sents.length} · Đúng lần đầu: <span id="bsc">${bs}</span></p><h3>Công thức: ${f}</h3>${vi(m)}<div class="zone" id="ans"></div><div id="pool">${mix.map(x=>`<button class="chip">${x[0]}</button>`).join('')}</div><button id="chk">✔ Kiểm tra</button> <button id="nxt">Câu sau ➡</button><div class="fb" id="bf"></div></div>`;
+const btns=$$('#pool .chip');btns.forEach((b,i)=>b._r=mix[i][1]);
+btns.forEach(b=>b.onclick=()=>{if(solved)return;const inAns=b.parentNode.id==='ans';if(inAns)b.classList.remove('s','v','o','adj','adv');$(inAns?'#pool':'#ans').appendChild(b)});
+$('#chk').onclick=()=>{if(solved)return;const got=$$('#ans .chip').map(b=>b.textContent).join(' '),want=p.map(x=>x[0]).join(' ');tries++;
+if(got===want){solved=true;if(tries==1)bs++;$('#bsc').textContent=bs;$$('#ans .chip').forEach(b=>b.classList.add(b._r));$('#bf').innerHTML='✅ Chính xác! '+say(want+'.')+' '+want+'.';speak(want+'.')}else $('#bf').textContent='❌ Thử lại nhé. Gợi ý: bắt đầu bằng chủ ngữ (S). Bấm vào mảnh đã chọn để gỡ ra.'};
+$('#nxt').onclick=()=>{bi++;build()}}
+
+const cats=[['n','Noun'],['v','Verb'],['adj','Adj'],['adv','Adv']];
+const bank=[['education','n'],['decision','n'],['happiness','n'],['teacher','n'],['artist','n'],['development','n'],['study','v'],['sleep','v'],['drink','v'],['succeed','v'],['educate','v'],['create','v'],['dangerous','adj'],['careless','adj'],['friendly','adj'],['lovely','adj'],['comfortable','adj'],['successful','adj'],['slowly','adv'],['happily','adv'],['carefully','adv'],['well','adv'],['very','adv'],['always','adv']];
+function catGame(el,items,done){let i=0,sc=0,lock=false;
+const show=()=>{if(i>=items.length){done(sc);return}lock=false;el.innerHTML=`<p class="score center">${i+1}/${items.length} · Điểm: ${sc}</p><div class="big">${items[i][0]} ${say(items[i][0])}</div><div class="ctl">${cats.map(c=>`<button class="chip cat ${c[0]}" data-c="${c[0]}">🧺 ${c[1]}</button>`).join('')}</div><div class="fb center"></div>`;
+$$('.cat',el).forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const r=items[i][1],ok=b.dataset.c===r;if(ok)sc++;$('.fb',el).textContent=ok?'✅ Đúng!':`❌ Đáp án: ${cats.find(c=>c[0]===r)[1]}`;const node=el.firstElementChild;setTimeout(()=>{if(el.firstElementChild!==node)return;i++;show()},ok?600:1500)})};show()}
+function sortG(){G().innerHTML='<div class="card"><h3>Bỏ từ vào đúng rổ</h3><div id="sa"></div></div>';const el=$('#sa');catGame(el,shuffle(bank).slice(0,12),s=>{el.innerHTML=`<div class="big">🧺 ${s}/12</div><div class="center"><button id="sAgain">Chơi lại</button></div>`;$('#sAgain').onclick=sortG})}
+
+const roles=[['s','S (chủ ngữ)'],['v','V (động từ)'],['o','O (túc từ)'],['adj','Adj (tính từ)'],['adv','Adv (trạng từ)']];
+const cases=[['I','s','drink','v','water','o'],['The boy','s','reads','v','a book','o'],['My sister','s','sings','v','beautifully','adv'],['The room','s','is','v','comfortable','adj'],['We','s','love','v','our teacher','o'],['The turtle','s','walks','v','slowly','adv'],['This game','s','is','v','interesting','adj']];
+let di=0,ds=0;
+function detect(){if(di>=cases.length){G().innerHTML=`<div class="card center"><div class="big">🕵️ ${ds}/${cases.length*3}</div>mảnh đúng ngay lần đầu<br><button id="dAgain">Phá án lại</button></div>`;$('#dAgain').onclick=()=>{di=ds=0;detect()};return}
+const c=cases[di],words=[];for(let i=0;i<c.length;i+=2)words.push([c[i],c[i+1]]);let k=0,miss=false;const sen=words.map(x=>x[0]).join(' ')+'.';
+G().innerHTML=`<div class="card"><p class="score">Vụ án ${di+1}/${cases.length} · Điểm: <span id="dsc">${ds}</span></p><p>${say(sen,'Nghe')}</p><div class="blocks">${words.map(x=>`<div class="blk">${x[0]}<small>?</small></div>`).join('')}</div><p>Mảnh đang tô viền giữ vai trò gì?</p>${roles.map(r=>`<button class="opt ${r[0]}" data-r="${r[0]}">${r[1]}</button>`).join('')}<div class="fb" id="df"></div></div>`;
+const bl=$$('#game .blk'),mark=()=>bl.forEach((b,i)=>b.style.outline=i===k?'3px solid var(--pink)':'');mark();
+$$('#game .opt').forEach(b=>b.onclick=()=>{if(k>=words.length)return;if(b.dataset.r===words[k][1]){if(!miss)ds++;$('#dsc').textContent=ds;bl[k].classList.add(words[k][1]);$('small',bl[k]).textContent=b.textContent;k++;miss=false;mark();$('#df').textContent='✅ Đúng!';
+if(k===words.length){$('#df').innerHTML='🎉 Phá án thành công! <button id="dn">Vụ tiếp ➡</button>';$('#dn').onclick=()=>{di++;detect()}}}else{miss=true;$('#df').textContent='❌ Chưa đúng, nhìn lại vị trí của mảnh này.'}})}
+
+function rush(){G().innerHTML='<div class="card center"><h3>Phân loại càng nhiều từ càng tốt trong 60 giây</h3><button id="go">▶ Bắt đầu</button></div>';
+$('#go').onclick=()=>{let sc=0,t=60,lock=false;G().innerHTML='<div class="card center"><div class="score">⏱️ <span id="tm">60</span>s · Điểm: <span id="rs">0</span></div><div id="rw"></div></div>';
+const next=()=>{const it=bank[Math.random()*bank.length|0];lock=false;$('#rw').innerHTML=`<div class="big">${it[0]}</div><div class="ctl">${cats.map(c=>`<button class="chip cat ${c[0]}" data-c="${c[0]}">${c[1]}</button>`).join('')}</div><div class="fb"></div>`;
+$$('#rw .cat').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const ok=b.dataset.c===it[1];if(ok)$('#rs').textContent=++sc;$('#rw .fb').textContent=ok?'✅':`❌ ${it[0]}: ${cats.find(c=>c[0]===it[1])[1]}`;const n=$('#rw').firstElementChild;setTimeout(()=>{if(n.isConnected&&t>0)next()},ok?300:1100)})};
+next();timer=setInterval(()=>{$('#tm').textContent=--t;if(t<=0){stopTimer();$('#rw').innerHTML=`<div class="big">🏁 ${sc} điểm</div><button id="rAgain">Chơi lại</button>`;$('#rAgain').onclick=rush}},1000)}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.say!==undefined)speak(b.dataset.say);
+else if(b.classList.contains('peek'))b.previousElementSibling.classList.add('show');
+else if(b.dataset.tab!==undefined)tab(+b.dataset.tab);
+else if(b.dataset.g!==undefined)game(+b.dataset.g);
+else if(b.dataset.ana!==undefined){const a=ana[b.dataset.ana];$$('[data-ana]').forEach(x=>x.classList.toggle('pick',x===b));$('#anaOut').textContent=a[0]+': '+a[2];speak(a[0])}
+else if(b.id==='viBtn'){const off=document.body.classList.toggle('novi');b.classList.toggle('on',!off);b.textContent='🇻🇳 Bản dịch: '+(off?'Tắt':'Bật')}
+else if(b.id==='qReset'){qRight=0;$('#qScore').textContent='0/8 câu đúng';$$('.q').forEach(c=>{delete c.dataset.done;$('.fb',c).innerHTML='';$$('.opt',c).forEach(o=>o.classList.remove('right','wrong'))})}
+else if(b.closest('.q'))answer(b)});
+tab(0);
+</script>
+</body>
+</html>
